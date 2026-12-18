@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Acadally Clicker</title>
+</head>
+<body>
+  <!-- Browser entry point. Like main.js on launch: straight to class selection
+       when a login is stored, otherwise to the login page. -->
+  <script src="web/clicker-hid.js"></script>
+  <script src="web/electron-api-web.js"></script>
+  <script>
+    window.electronAPI.getToken().then((token) => {
+      location.replace(`pages/${token ? 'select-class' : 'login'}.html${location.search}`);
+    });
+  </script>
+</body>
+</html>

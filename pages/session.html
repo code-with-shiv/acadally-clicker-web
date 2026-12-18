@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acadally Clicker - Session</title>
+  <link rel="stylesheet" href="../styles/main.css">
+</head>
+<body>
+  <div class="drag-region"></div>
+
+  <!-- Navigation Header -->
+  <nav class="nav-header">
+    <div class="nav-brand-section">
+      <div class="nav-brand">
+        <img src="../assets/images/logo.svg" alt="" class="header-logo-icon"> AcadAlly Clicker
+      </div>
+      <!-- Quiz view only: <chapter/scope> | <topic/test> breadcrumb -->
+      <div class="nav-breadcrumb hidden" id="quizBreadcrumb">
+        <span class="nav-breadcrumb-primary" id="quizTestTitle"></span>
+        <span class="nav-breadcrumb-sep" id="quizBreadcrumbSep">|</span>
+        <span class="nav-breadcrumb-secondary" id="quizTestType"></span>
+      </div>
+      <div class="hidden">
+        <div class="quiz-test-icon-wrap" id="quizTestIconWrap">
+          <img id="quizTestIcon" class="quiz-test-icon" src="../assets/images/quest.svg" alt="">
+        </div>
+        <span class="quiz-class-label" id="quizClassName"></span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <div id="sdkStatus" class="nav-badge badge-sdk hidden">SDK Loading...</div>
+      <button id="connectionStatus" class="nav-badge badge-disconnected no-drag" title="Click to connect/disconnect">
+        <span class="status-dot"></span>
+        <span id="connectionText">Disconnected</span>
+      </button>
+      <button class="logout-cta no-drag" id="logoutBtn" type="button">
+        <svg class="logout-cta-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"></path>
+          <path d="M10 12h11"></path>
+          <path d="M17 7l5 5-5 5"></path>
+        </svg>
+        <span>Logout</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== VIEW 1: SETUP ===== -->
+  <div id="setupView" class="session-view animate-fade-in">
+    <div class="setup-content">
+      <div class="setup-filter-row">
+        <div class="filter-group filter-group-class" id="classGroup">
+          <label class="filter-label-styled">Class <span class="required-star">*</span></label>
+          <div class="form-readonly" id="classNameField">—</div>
+        </div>
+        <div class="filter-group" id="modeGroup">
+          <label class="filter-label-styled" for="modeSelect">Assessment Type <span class="required-star">*</span></label>
+          <select class="form-select no-drag" id="modeSelect">
+            <option value="baseline">Baseline</option>
+            <option value="chapter" selected>Chapter</option>
+            <option value="comprehension">Comprehension</option>
+            <option value="revision">Revision</option>
+          </select>
+        </div>
+        <div class="filter-group" id="chapterGroup">
+          <label class="filter-label-styled" for="chapterSelect">Chapter <span class="required-star">*</span></label>
+          <select class="form-select no-drag" id="chapterSelect" disabled>
+            <option value="">Select Chapter</option>
+          </select>
+        </div>
+        <div class="filter-group" id="testGroup">
+          <label class="filter-label-styled" for="testTypeSelect">Test <span class="required-star">*</span></label>
+          <select class="form-select no-drag" id="testTypeSelect" disabled>
+            <option value="">Select Test</option>
+          </select>
+        </div>
+        <div class="filter-group hidden" id="topicGroup">
+          <label class="filter-label-styled" for="topicSelect">Topic <span class="required-star">*</span></label>
+          <select class="form-select no-drag" id="topicSelect">
+            <option value="">Select Topic</option>
+          </select>
+        </div>
+        <div class="filter-group hidden" id="baselineGroup">
+          <label class="filter-label-styled" for="baselineSelect">Test <span class="required-star">*</span></label>
+          <select class="form-select no-drag" id="baselineSelect" disabled>
+            <option value="">Select Test</option>
+          </select>
+        </div>
+        <div class="filter-group hidden" id="revisionGroup">
+          <label class="filter-label-styled" for="revisionSelect">Test <span class="required-star">*</span></label>
+          <select class="form-select no-drag" id="revisionSelect" disabled>
+            <option value="">Select Test</option>
+          </select>
+        </div>
+        <div class="filter-group hidden" id="passageGroup">
+          <label class="filter-label-styled" for="passageSelect">Passage Name <span class="required-star">*</span></label>
+          <select class="form-select no-drag" id="passageSelect">
+            <option value="">Select Passage</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="session-page-footer">
+      <button class="btn btn-secondary no-drag" id="goBackBtn">Go Back</button>
+      <button class="btn btn-primary no-drag" id="continueToGenerateBtn" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- ===== VIEW 1.5: PASSAGE (English Comprehension read-through) ===== -->
+  <div id="passageView" class="session-view hidden">
+    <div class="setup-content">
+      <div class="passage-view-text" id="passageViewText"></div>
+    </div>
+
+    <div class="session-page-footer">
+      <button class="btn btn-secondary no-drag" id="goBackFromPassageBtn">Go Back</button>
+      <button class="btn btn-primary no-drag" id="viewQuestionsBtn">View Questions</button>
+    </div>
+  </div>
+
+  <!-- ===== VIEW 2: QUIZ ===== -->
+  <div id="quizView" class="session-view hidden">
+    <div class="quiz-layout">
+      <!-- Left: Question area -->
+      <div class="quiz-main">
+        <!-- Question card -->
+        <div class="quiz-question-card" id="questionCard">
+          <div class="quiz-card-split">
+            <!-- Passage read-through (Comprehension mode only) -->
+            <div class="quiz-passage-panel hidden" id="quizPassagePanel">
+              <button class="passage-zoom-btn no-drag" id="zoomPassageBtn" type="button" aria-label="Zoom passage" title="Zoom passage">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 9 4 4 9 4"></polyline>
+                  <polyline points="15 4 20 4 20 9"></polyline>
+                  <polyline points="20 15 20 20 15 20"></polyline>
+                  <polyline points="9 20 4 20 4 15"></polyline>
+                </svg>
+              </button>
+              <div class="passage-view-text" id="quizPassageText"></div>
+            </div>
+
+            <div class="quiz-card-left">
+              <!-- Question navigation tabs + zoom -->
+              <div class="quiz-nav-row">
+                <div class="quiz-nav" id="questionNav"></div>
+                <button class="zoom-ques-btn no-drag hidden" id="zoomQuesBtn" type="button">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+                    <line x1="11" y1="8" x2="11" y2="14"></line>
+                    <line x1="8" y1="11" x2="14" y2="11"></line>
+                  </svg>
+                  <span>Zoom Ques.</span>
+                </button>
+              </div>
+
+              <div class="quiz-question-content" id="quizQuestionContent">
+                <div class="no-questions" id="noQuestions">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                  <h3>No Questions Loaded</h3>
+                </div>
+
+                <div id="questionContent" class="hidden">
+                  <!-- Question text and its diagram share one framed card -->
+                  <div class="question-block">
+                    <div class="question-text-row">
+                      <span class="question-icon" aria-hidden="true"></span>
+                      <div class="question-text" id="questionText">Loading question...</div>
+                    </div>
+                    <div class="question-image-wrap hidden" id="questionImageWrap">
+                      <img id="questionImage" class="question-image hidden" src="" alt="Question image">
+                      <button class="expand-image-btn no-drag" id="expandImageBtn" type="button">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="14 4 20 4 20 10"></polyline>
+                          <polyline points="10 20 4 20 4 14"></polyline>
+                          <line x1="20" y1="4" x2="13.5" y2="10.5"></line>
+                          <line x1="4" y1="20" x2="10.5" y2="13.5"></line>
+                        </svg>
+                        <span>Expand image</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="options-list" id="optionsList"></div>
+                </div>
+              </div>
+
+              <!-- Quiz action buttons -->
+              <div class="quiz-actions">
+                <button class="btn btn-quiz-start no-drag" id="startBtn" disabled>Start</button>
+                <button class="btn btn-quiz-next no-drag hidden" id="nextBtn">Next Question</button>
+                <button class="btn btn-quiz-submit no-drag hidden" id="stopAndSubmitBtn">Submit Test</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Responses — its own section, beside the question card -->
+      <div class="quiz-sidebar animate-slide-in" style="animation-delay:0.1s">
+        <div class="responses-panel">
+          <div class="responses-top">
+            <div class="responses-heading">
+              <h3 class="responses-title">Live Responses</h3>
+              <p class="responses-count-row">
+                <span id="responseCount">0</span><span class="responses-sep">/</span><span id="totalStudents">0</span>
+              </p>
+            </div>
+            <div class="responses-top-actions">
+              <button class="sort-responses-btn no-drag" id="sortResponsesBtn" type="button" title="Sort: attempted first">
+                <span class="sort-icon" aria-hidden="true"></span>
+                <span>Sort</span>
+              </button>
+              <div class="quiz-timer-wrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span class="quiz-timer" id="timerDisplay">0:00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="responses-list" id="responsesList">
+            <div class="no-responses-placeholder">
+              <img src="../assets/images/liveresponses.svg" alt="No responses">
+              <p>No responses yet</p>
+            </div>
+          </div>
+
+          <!-- Shown in place of the list once every student has answered -->
+          <div class="all-answered hidden" id="allAnsweredPanel">
+            <div class="all-answered-content">
+              <img src="../assets/images/all-answered.svg" alt="" class="all-answered-badge">
+              <h3 class="all-answered-title">Everyone&rsquo;s Answered!</h3>
+              <p class="all-answered-count"><strong id="allAnsweredCount">0/0</strong> Students</p>
+              <button class="btn all-answered-next no-drag" id="allAnsweredNextBtn" type="button">Go to Next Question</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Students Modal -->
+  <!-- Zoom Ques. / Expand image overlay (read-only blow-up of what's on screen) -->
+  <!-- Test results: podium + top performers. Dummy data for now; see
+       showTestResults() in session.js. -->
+  <div id="testResultModal" class="modal-overlay result-overlay hidden" role="dialog" aria-modal="true" aria-label="Test results">
+    <div class="result-card">
+      <div class="result-top">
+        <div class="result-head">
+          <div class="result-ribbon">
+            <i class="rb-tail-l"></i><i class="rb-notch-l"></i><i class="rb-tail-r"></i><i class="rb-notch-r"></i><i class="rb-banner"></i>
+            <p>Test submitted</p>
+          </div>
+          <button class="result-close no-drag" id="resultClose" type="button" aria-label="Close"></button>
+        </div>
+        <p class="result-test-chip" id="resultTestChip"></p>
+        <p class="result-tie hidden" id="resultTie">It&rsquo;s a Tie at first place!</p>
+        <div class="result-stage" id="resultPodium"></div>
+      </div>
+      <div class="result-actions">
+        <button class="result-btn result-btn-secondary no-drag" id="resultAnalysisBtn" type="button">Question-wise Analysis</button>
+        <button class="result-btn result-btn-primary no-drag" id="resultReportsBtn" type="button">View Reports</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="zoomModal" class="modal-overlay zoom-overlay hidden" role="dialog" aria-modal="true" aria-label="Zoomed question">
+    <div class="zoom-card" id="zoomCard">
+      <button class="modal-close no-drag" id="zoomClose" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <div class="zoom-body" id="zoomBody">
+        <div class="zoom-question-row" id="zoomQuestionRow">
+          <span class="question-icon zoom-question-icon" aria-hidden="true"></span>
+          <div class="zoom-question-text" id="zoomQuestionText"></div>
+        </div>
+        <div class="zoom-image-stage hidden" id="zoomImageStage">
+          <button class="zoom-nav zoom-nav-prev no-drag hidden" id="zoomPrev" type="button" aria-label="Previous image">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <img class="zoom-image" id="zoomImage" src="" alt="Question image">
+          <button class="zoom-nav zoom-nav-next no-drag hidden" id="zoomNext" type="button" aria-label="Next image">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+          <span class="zoom-image-count hidden" id="zoomImageCount"></span>
+        </div>
+        <div class="zoom-options" id="zoomOptions"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="passageZoomModal" class="modal-overlay zoom-overlay hidden" role="dialog" aria-modal="true" aria-label="Zoomed passage">
+    <div class="zoom-card passage-zoom-card">
+      <button class="modal-close no-drag" id="passageZoomClose" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <div class="zoom-body">
+        <div class="passage-view-text passage-zoom-text" id="passageZoomText"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sits on top of the zoomed question: a diagram from the question or an
+       option, opened without taking the blown-up question off the board. -->
+  <div id="stackedImageModal" class="modal-overlay zoom-overlay stacked-overlay hidden" role="dialog" aria-modal="true" aria-label="Zoomed image">
+    <div class="zoom-card zoom-card-image-only">
+      <button class="modal-close no-drag" id="stackedImageClose" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <div class="zoom-body">
+        <div class="zoom-image-stage">
+          <img class="zoom-image" id="stackedZoomImage" src="" alt="Zoomed image">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="activeStudentsModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="as-modal-card">
+      <button class="modal-close no-drag" id="activeStudentsClose" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <div class="active-students-header">
+        <h3 class="active-students-title">Active Students</h3>
+        <p class="active-students-subtitle">Students must click <strong>&ldquo;OK&rdquo;</strong> button on their assigned clickers to get active and attempt the clicker test</p>
+      </div>
+      <div class="active-students-toolbar">
+        <p class="active-students-count" id="activeStudentsPresentCount"><strong>0</strong>/0 <span>Students present</span></p>
+        <div class="as-filter-group" role="group" aria-label="Filter students">
+          <button class="as-filter-chip is-active no-drag" type="button" data-as-filter="all">All Students</button>
+          <button class="as-filter-chip no-drag" type="button" data-as-filter="marked">Marked</button>
+          <button class="as-filter-chip no-drag" type="button" data-as-filter="unmarked">Unmarked</button>
+        </div>
+      </div>
+      <div class="active-students-grid" id="activeStudentsGrid"></div>
+      <div class="active-students-footer">
+        <button class="btn btn-outline no-drag" id="activeStudentsGoBack">Go Back</button>
+        <button class="btn btn-primary no-drag" id="activeStudentsStartTest">Start Test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Submit/Stop Modal -->
+  <div id="confirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title" id="confirmModalTitle">Submit Test?</h3>
+      <p class="modal-desc" id="confirmModalDesc">Are you sure you want to submit the test?<br>This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn btn-outline no-drag" id="confirmCancelBtn">Cancel</button>
+        <button class="btn btn-primary no-drag" id="confirmYesBtn">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div id="successModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close no-drag" id="successModalClose" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <div class="modal-success-icon">
+        <img src="../assets/images/checkFill.svg" alt="success" style="width: 70px; height: 70px;">
+      </div>
+      <h3 class="modal-title">Test has been submitted</h3>
+      <p class="modal-desc">Your quiz has been submitted successfully.</p>
+      <div class="modal-quiz-info" id="modalQuizInfo"></div>
+      <button class="btn btn-primary btn-block no-drag" id="modalViewReportsBtn">View Reports</button>
+      <button class="modal-analysis-link no-drag" id="modalQuestionAnalysisBtn">Question-wise Analysis</button>
+    </div>
+  </div>
+
+  <!-- Full Screen Loader -->
+  <div id="appLoader" class="app-loader hidden" role="alert" aria-live="polite">
+    <div class="app-loader-card">
+      <div class="app-loader-ring"></div>
+      <div class="app-loader-dot"></div>
+      <div class="app-loader-text" id="appLoaderText">Working...</div>
+      <div class="app-loader-subtext" id="appLoaderSubtext">Please wait a moment.</div>
+    </div>
+  </div>
+
+  <!-- Browser build: stands in for preload.js; does nothing inside Electron. -->
+  <script src="../web/clicker-hid.js"></script>
+  <script src="../web/electron-api-web.js"></script>
+  <!-- MathJax (bundled locally, SVG output) so LaTeX renders offline over file://.
+       Config/delimiters mirror the web frontend; typeset is triggered manually per question. -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      svg: { fontCache: 'global' },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] },
+      startup: { typeset: false }
+    };
+  </script>
+  <script src="vendor/mathjax/tex-svg.js" id="MathJax-script"></script>
+
+  <script src="custom-select.js"></script>
+  <script src="roll-number.js"></script>
+  <script src="session.js"></script>
+</body>
+</html>

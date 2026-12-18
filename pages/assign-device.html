@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acadally Clicker - Assign Devices</title>
+  <link rel="stylesheet" href="../styles/main.css">
+</head>
+<body>
+  <div class="drag-region"></div>
+
+  <!-- Navigation Header -->
+  <nav class="nav-header">
+    <div class="nav-brand-section">
+      <div class="nav-brand">
+        <img src="../assets/images/logo.svg" alt="" class="header-logo-icon"> AcadAlly Clicker
+      </div>
+      <span class="nav-teacher-greeting">Hi, <span id="userName">Teacher</span></span>
+    </div>
+    <div class="nav-actions">
+      <div id="sdkStatus" class="nav-badge badge-sdk hidden">SDK Loading...</div>
+      <button class="nav-badge badge-disconnected no-drag" id="connectionBtn" title="Click to connect/disconnect">
+        <span class="status-dot"></span>
+        <span id="connectionText">Disconnected</span>
+      </button>
+      <button class="logout-cta no-drag" id="logoutBtn" type="button">
+        <svg class="logout-cta-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"></path>
+          <path d="M10 12h11"></path>
+          <path d="M17 7l5 5-5 5"></path>
+        </svg>
+        <span>Logout</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="assign-page">
+
+    <!-- Top bar: class/subject breadcrumb + student search -->
+    <div class="assign-top-bar animate-slide-in">
+      <div class="assign-breadcrumb">
+        <span class="assign-breadcrumb-label">Class :</span>
+        <span class="assign-breadcrumb-value" id="breadcrumbClass">—</span>
+        <span class="assign-breadcrumb-sep">|</span>
+        <span class="assign-breadcrumb-label">Subject :</span>
+        <span class="assign-breadcrumb-value" id="breadcrumbSubject">—</span>
+      </div>
+      <div class="search-field no-drag">
+        <svg class="search-field-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="studentSearch" class="search-field-input" placeholder="Search student name or roll number" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="assign-grid animate-slide-in">
+
+      <!-- Students panel -->
+      <div class="student-panel-card">
+        <!-- Sticky header: title + count + subtitle + dropdown -->
+        <div class="student-panel-header">
+          <!-- Default mode -->
+          <div id="defaultHeader">
+            <div class="student-panel-title-row">
+              <h2 class="student-panel-title">Students</h2>
+              <div class="student-panel-header-actions">
+                <span class="assign-count" id="assignedCount"></span>
+                <button class="bulk-unassign-btn no-drag" id="bulkUnassignBtn" type="button">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 3l18 18"></path>
+                    <path d="M10.6 5.1A9.6 9.6 0 0 1 12 5c5 0 9 4.5 10 7a15 15 0 0 1-3.1 4.1"></path>
+                    <path d="M6.3 7.3C4 8.8 2.5 10.9 2 12c1 2.5 5 7 10 7a9.8 9.8 0 0 0 4.3-1"></path>
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path>
+                  </svg>
+                  <span>Bulk Unassign</span>
+                </button>
+              </div>
+            </div>
+            <p class="student-panel-subtitle">Select a student, then click a clicker to assign</p>
+          </div>
+          <!-- Bulk-unassign selection mode -->
+          <div class="bulk-header" id="bulkHeader" hidden>
+            <p class="bulk-header-count"><strong id="bulkCount">0</strong> Students Selected</p>
+            <div class="bulk-header-actions">
+              <label class="bulk-select-all no-drag">
+                <input type="checkbox" id="bulkSelectAll">
+                <span>Select all</span>
+              </label>
+              <button class="bulk-cancel-btn no-drag" id="bulkCancelBtn" type="button">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <!-- Scrollable list only -->
+        <div class="student-panel-scroll" id="studentList">
+          <div class="text-center text-muted text-sm" style="padding: 2rem;">
+            Please select a class to view students
+          </div>
+        </div>
+        <div class="student-panel-footer" id="bulkFooter" hidden>
+          <button class="btn btn-primary no-drag" id="bulkApplyBtn" type="button" disabled>Unassign</button>
+        </div>
+      </div>
+
+      <!-- Clicker Devices panel -->
+      <div class="clicker-panel-card animate-slide-in" style="animation-delay: 0.1s">
+        <div class="clicker-panel-header">
+          <div class="clicker-panel-heading">
+            <h2 class="clicker-panel-title">Clicker Devices</h2>
+            <p class="clicker-panel-subtitle">Click a clicker to assign</p>
+          </div>
+        </div>
+        <div class="clicker-grid-scroll">
+          <div class="clicker-grid" id="clickerGrid"></div>
+        </div>
+        <!-- Footer lives inside this card, per the mock -->
+        <div class="clicker-panel-footer">
+          <button class="btn btn-secondary no-drag" id="goBackBtn">Go Back</button>
+          <button class="btn btn-primary no-drag" id="continueBtn" disabled>Continue</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Browser build: stands in for preload.js; does nothing inside Electron. -->
+  <script src="../web/clicker-hid.js"></script>
+  <script src="../web/electron-api-web.js"></script>
+  <script src="roll-number.js"></script>
+  <script src="toast.js"></script>
+  <script src="assign-device.js"></script>
+</body>
+</html>

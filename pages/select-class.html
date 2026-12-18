@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acadally Clicker - Select Class</title>
+  <link rel="stylesheet" href="../styles/main.css">
+</head>
+<body>
+  <div class="drag-region"></div>
+
+  <!-- Navigation Header -->
+  <nav class="nav-header">
+    <div class="nav-brand-section">
+      <div class="nav-brand">
+        <img src="../assets/images/logo.svg" alt="" class="header-logo-icon"> AcadAlly Clicker
+      </div>
+      <span class="nav-teacher-greeting">Hi, <span id="userName">Teacher</span></span>
+    </div>
+    <div class="nav-actions">
+      <div id="sdkStatus" class="nav-badge badge-sdk hidden">SDK Loading...</div>
+      <button class="nav-badge badge-disconnected no-drag" id="connectionBtn" title="Click to connect/disconnect">
+        <span class="status-dot"></span>
+        <span id="connectionText">Disconnected</span>
+      </button>
+      <button class="logout-cta no-drag" id="logoutBtn" type="button">
+        <svg class="logout-cta-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"></path>
+          <path d="M10 12h11"></path>
+          <path d="M17 7l5 5-5 5"></path>
+        </svg>
+        <span>Logout</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="select-class-page">
+    <div class="select-class-content">
+      <h2 class="select-class-heading">Select Class</h2>
+      <div id="classGroups">
+        <div class="text-center text-muted text-sm" style="padding: 2rem;">
+          <div class="loading-spinner" style="margin: 0 auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="select-class-footer">
+      <button class="btn btn-primary no-drag" id="continueBtn" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- Browser build: stands in for preload.js; does nothing inside Electron. -->
+  <script src="../web/clicker-hid.js"></script>
+  <script src="../web/electron-api-web.js"></script>
+  <script src="select-class.js"></script>
+</body>
+</html>
